@@ -1,0 +1,21 @@
+server:
+  port: 8081 # Puerto distinto al Transaction Service (8080)
+
+spring:
+  application:
+    name: antifraud
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: debug-group-fallback
+      auto-offset-reset: earliest
+      # ¡ESTO ES LO QUE FALTABA! Sin esto, el consumidor no sabe leer texto
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+yape:
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      client-id: antifraud
+      acks: all
+      retries: 3
