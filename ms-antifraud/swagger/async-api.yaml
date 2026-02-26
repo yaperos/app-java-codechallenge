@@ -1,0 +1,92 @@
+asyncapi: 3.0.0
+info:
+  title: Anti Fraud Events API
+  version: 1.0.0
+  description: |
+    API encargada de validar las operaciones aplicando reglas de negocio antifraude.
+    En esta versión 0.0.2 contamos con el módulo de Transactions para recibir los eventos con la información de una transacción financiera para evaluarla aplicando 
+    las reglas de negocio antifraude en operaciones de transacciones para finalmente enviar el evento con el estado actualizado para que el equipo de transacciones lo pueda recuperar. 
+
+servers:
+  kafka:
+    host: localhost:9092
+    protocol: kafka-secure
+    description: Local broker
+
+channels:
+  transaction-created:
+    address: transaction-created
+    messages:
+      TransactionCreatedEvent:
+        $ref: '#/components/messages/TransactionCreatedEvent'
+    description: Tópico donde el Microservicio de Antifraude recibe las nuevas transacciones para ser validadas.
+
+  transaction-validated:
+    address: transaction-validated
+    messages:
+      TransactionValidatedEvent:
+        $ref: '#/components/messages/TransactionValidatedEvent'
+    description: Tópico donde el Microservicio de Antifraude publica el resultado de la validación.
+
+operations:
+  publishCreatedTransaction:
+    action: receive
+    channel:
+      $ref: '#/channels/transaction-created'
+    summary: Publica una transacción recién creada para validación.
+
+  receiveValidatedTransaction:
+    action: send
+    channel:
+      $ref: '#/channels/transaction-validated'
+    summary: Escucha el resultado de la validación para actualizar el estado en la BD.
+
+components:
+  messages:
+    TransactionCreatedEvent:
+      name: TransactionCreatedEvent
+      title: Evento de Transacción Creada
+      summary: Notifica que una transacción ha sido registrada y requiere validación.
+      payload:
+        $ref: '#/components/schemas/TransactionCreatedPayload'
+
+    TransactionValidatedEvent:
+      name: TransactionValidatedEvent
+      title: Evento de Transacción Validada
+      summary: Resultado del proceso de validación antifraude.
+      payload:
+        $ref: '#/components/schemas/TransactionValidatedPayload'
+
+  schemas:
+    TransactionCreatedPayload:
+      type: object
+      required:
+        - transactionExternalId
+        - value
+      properties:
+        transactionExternalId:
+          type: integer
+          description: Identificador único global de la transacción.
+          example: 2
+        value:
+          type: number
+          format: decimal
+          minimum: 0
+          example: 120.50
+          description: Monto de la transacción para evaluar el riesgo.
+
+    TransactionValidatedPayload:
+      type: object
+      required:
+        - transactionExternalId
+        - status
+      properties:
+        transactionExternalId:
+          type: integer
+          description: Identificador de la transacción validada.
+          example: 2
+        status:
+          type: integer
+          enum: [0, 1]
+          example: 1
+          description: "Resultado final tras aplicar la regla de negocio (Rechazado por monto mayor a 1000, 1: APPROVED, 2: REJECTED)."
