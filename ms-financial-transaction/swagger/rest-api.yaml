@@ -1,0 +1,284 @@
+openapi: 3.0.0
+info:
+  title: MS Financial Transaction
+  version: 1.0.0
+  description: API para la creación y consulta de transacciones financieras entre cuentas.
+
+servers:
+  - url: http://localhost:8080
+    description: Servidor Local
+
+paths:
+  /transaction:
+    post:
+      summary: Crear una nueva transacción
+      operationId: createTransaction
+      tags:
+        - Transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTransactionRequestDto'
+            examples:
+              CreateTransactionRequestDto200:
+                $ref: '#/components/examples/CreateTransactionRequestDto200'
+              CreateTransactionRequestDto400:
+                $ref: '#/components/examples/CreateTransactionRequestDto400'
+      responses:
+        '200':
+          description: Transacción creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateTransactionResponseDto'
+              examples:
+                CreateTransactionResponseDto200:
+                  $ref: '#/components/examples/CreateTransactionResponseDto200'
+        '400':
+          description: Datos de entrada inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              examples:
+                CreateTransactionResponseDto400:
+                  $ref: '#/components/examples/CreateTransactionResponseDto400'
+        '500':
+          description: Error interno de servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              examples:
+                CreateTransactionResponseDto500:
+                  $ref: '#/components/examples/CreateTransactionResponseDto500'
+
+  /transaction/{transactionExternalId}:
+    get:
+      summary: Recuperar una transacción para revisar su estado
+      operationId: retrieveTransaction
+      tags:
+        - Transaction
+      parameters:
+        - name: transactionExternalId
+          in: path
+          required: true
+          description: UUID externo de la transacción
+          schema:
+            type: string
+            format: uuid
+          example: e6f9433b-a681-4352-a1c3-2ebe1126683f
+      responses:
+        '200':
+          description: Transacción recuperada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RetrieveTransactionResponseDto'
+              examples:
+                RetrieveTransactionResponseDto200:
+                  $ref: '#/components/examples/RetrieveTransactionResponseDto200'
+        '400':
+          description: Identificador de la transacción externa inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              examples:
+                RetrieveTransactionResponseDto400:
+                  $ref: '#/components/examples/RetrieveTransactionResponseDto400'
+        '404':
+          description: Transacción no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              examples:
+                RetrieveTransactionResponseDto404:
+                  $ref: '#/components/examples/RetrieveTransactionResponseDto404'
+        '500':
+          description: Error interno de servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              examples:
+                CreateTransactionResponseDto500:
+                  $ref: '#/components/examples/CreateTransactionResponseDto500'
+
+components:
+  schemas:
+    CreateTransactionRequestDto:
+      type: object
+      required:
+        - accountExternalIdDebit
+        - accountExternalIdCredit
+        - transactionTypeId
+        - value
+      properties:
+        accountExternalIdDebit:
+          type: string
+          format: uuid
+          description: Identificador de la cuenta externa de donde se debita
+        accountExternalIdCredit:
+          type: string
+          format: uuid
+          description: Identificador de la cuenta externa de donde se acredita
+        transactionTypeId:
+          type: integer
+          description: "Identificador del tipo de transacción. 0: deposito, 1: retiro"
+          enum: [0, 1]
+          example: 1
+        value:
+          type: number
+          format: decimal
+          description: Valor de la transacción
+          example: 1001
+
+    CreateTransactionResponseDto:
+      type: object
+      properties:
+        transactionExternalId:
+          type: string
+          format: uuid
+          description: Identificador de la transacción externa
+          example: e6f9433b-a681-4352-a1c3-2ebe1126683f
+        transactionType:
+          $ref: '#/components/schemas/TransactionTypeDto'
+        transactionStatus:
+          $ref: '#/components/schemas/TransactionStatusDto'
+        value:
+          type: number
+          format: decimal
+          example: 1001
+        createdAt:
+          type: string
+          format: date-time
+          description: Fecha de creación de la transacción
+          example: "2026-02-25T23:00:00Z"
+
+    RetrieveTransactionResponseDto:
+      type: object
+      properties:
+        transactionExternalId:
+          type: string
+          format: uuid
+          example: e6f9433b-a681-4352-a1c3-2ebe1126683f
+        transactionType:
+          $ref: '#/components/schemas/TransactionTypeDto'
+        transactionStatus:
+          $ref: '#/components/schemas/TransactionStatusDto'
+        value:
+          type: number
+          format: decimal
+          description: Valor de la transacción
+          example: 1001
+        createdAt:
+          type: string
+          format: date-time
+          description: Fecha de creación de la transacción
+          example: "2026-02-25T23:00:00Z"
+
+    TransactionTypeDto:
+      type: object
+      description: Tipo de transacción
+      properties:
+        name:
+          type: string
+          description: Nombre del tipo de transacción
+          enum:
+            - DEPOSIT
+            - WITHDRAWAL
+          example: "WITHDRAWAL"
+
+    TransactionStatusDto:
+      type: object
+      description: Estado de la transacción
+      properties:
+        name:
+          type: string
+          description: Nombre del estado de la transacción
+          enum:
+            - PENDING
+            - APPROVED
+            - REJECTED
+          example: "REJECTED"
+
+    ErrorResponseDto:
+      type: object
+      description: Error generico sin información sensible. Los datos más detallados sobre el error se encuentran en los logs.
+      properties:
+        message:
+          type: string
+          description: Mensaje del error
+          example: Error interno del servidor
+
+  examples:
+    CreateTransactionRequestDto200:
+      summary: Petición de creación de transacción exitosa
+      description: Ejemplo de una transferencia de fondos entre dos cuentas externas.
+      value:
+        accountExternalIdDebit: "550e8400-e29b-41d4-a716-446655440000"
+        accountExternalIdCredit: "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+        transactionTypeId: 1
+        value: 120.50
+    CreateTransactionResponseDto200:
+      summary: Respuesta de transacción creada (Pendiente)
+      description: La transacción ha sido registrada y está a la espera de validación antifraude.
+      value:
+        transactionExternalId: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+        transactionType:
+          name: "WITHDRAWAL"
+        transactionStatus:
+          name: "PENDING"
+        value: 120.50
+        createdAt: "2026-02-25T14:30:00.000Z"
+    RetrieveTransactionResponseDto200:
+      summary: Transacción aprobada
+      description: Ejemplo de una transacción que ya pasó por el microservicio de antifraude y fue aprobada.
+      value:
+        transactionExternalId: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+        transactionType:
+          name: "WITHDRAWAL"
+        transactionStatus:
+          name: "APPROVED"
+        value: 120.50
+        createdAt: "2026-02-25T14:32:00.000Z"
+
+    CreateTransactionRequestDto400:
+      summary: Petición de creación con campo transactionTypeId inválido
+      description: Ejemplo con el campo transactionTypeId con valor 3
+      value:
+        accountExternalIdDebit: "550e8400-e29b-41d4-a716-446655440000"
+        accountExternalIdCredit: "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+        transactionTypeId: 3
+        value: 120.50
+    CreateTransactionResponseDto400:
+      summary: Respuesta informando que los campos enviados en la petición son inválidos.
+      description: Ejemplo con el campo transactionTypeId con valor 3
+      value:
+        message: Campos inválidos
+
+    RetrieveTransactionResponseDto400:
+      summary: Identificador de la transacción externa inválido
+      description: Identificador de la transacción externa inválido
+      value:
+        message: Identificador de la transacción externa inválido
+    RetrieveTransactionResponseDto404:
+      summary: Transacción no encontrada
+      description: La Transacción no se encuentra en la base de datos
+      value:
+        message: Transacción Externa no encontrada
+
+    CreateTransactionResponseDto500:
+      summary: Error interno del servidor
+      description: Algún servicio interno está caído
+      value:
+        message: Error interno del servidor
+    RetrieveTransactionResponseDto500:
+      summary: Error interno del servidor
+      description: Algún servicio interno está caído
+      value:
+        message: Error interno del servidor

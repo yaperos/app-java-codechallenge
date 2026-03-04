@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: ms-financial-transaction
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    driverClassName: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: ${SPRING_DATASOURCE_MAX_POOLS}
+      minimum-idle: ${SPRING_DATASOURCE_MINIMUM_IDLE}
+      connection-timeout: ${SPRING_DATASOURCE_CONNECTION_TIMEOUT}
+      idle-timeout: ${SPRING_DATASOURCE_IDLE_TIMEOUT}
+      max-lifetime: ${SPRING_DATASOURCE_MAX_LIFETIME}
+      validation-timeout: ${SPRING_DATASOURCE_VALIDATION_TIMEOUT}
+  jpa:
+    show-sql: ${SPRING_JPA_SHOW_SQL}
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      mode: ${SPRING_SQL_INIT_MODE}
+      schema-locations: classpath:sql/schema.sql
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      timeout: ${REDIS_TIMEOUT}
+      lettuce:
+        pool:
+          max-active: ${REDIS_MAX_POOLS}
+          max-idle: ${REDIS_MAX_IDLE}
+          min-idle: ${REDIS_MIN_IDLE}
+          max-wait: ${REDIS_MAX_WAIT}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID}
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.yape.financialtransaction.kafka.event"
+        spring.json.value.default.type: "com.yape.financialtransaction.kafka.event.TransactionValidatedEvent"
+        spring.json.use.type.headers: false
+    listener:
+      missing-topics-fatal: false
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY}
+
+app:
+  redis:
+    cache:
+      ttl: ${REDIS_EXPIRATION_SECONDS}
+  kafka:
+    topics:
+      transaction-created:
+        name: ${KAFKA_TOPIC_TRANSACTION_CREATED}
+        partitions: ${KAFKA_TOPIC_TRANSACTION_CREATED_PARTITIONS}
+        replicas: ${KAFKA_TOPIC_TRANSACTION_CREATED_REPLICAS}
+      transaction-validated:
+        name: ${KAFKA_TOPIC_TRANSACTION_VALIDATED}
+        partitions: ${KAFKA_TOPIC_TRANSACTION_VALIDATED_PARTITIONS}
+        replicas: ${KAFKA_TOPIC_TRANSACTION_VALIDATED_REPLICAS}
+  errors:
+    request-invalid: ${MESSAGE_ERROR_REQUEST_INVALID}
+    transaction-not-found: ${MESSAGE_ERROR_TRANSACTION_NOT_FOUND}
+    internal-server-error: ${MESSAGE_ERROR_INTERNAL_SERVER_ERROR}

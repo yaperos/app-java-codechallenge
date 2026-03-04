@@ -1,0 +1,38 @@
+name: yape-resources
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:5.5.3
+    container_name: zookeeper_server
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+  kafka:
+    image: confluentinc/cp-enterprise-kafka:5.5.3
+    container_name: kafka_server
+    depends_on: [ zookeeper ]
+    environment:
+      KAFKA_ZOOKEEPER_CONNECT: "zookeeper:2181"
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_BROKER_ID: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_JMX_PORT: 9991
+    ports:
+      - "9092:9092"
+  ms-antifraud:
+    build: .
+    image:  ciprianobryan/ms-antifraud:0.0.1
+    container_name: ms-antifraud
+    depends_on:
+      - kafka
+    ports:
+      - "8081:8080"
+    environment:
+      TRANSACTION_MAX_AMOUNT_TO_BE_APROVED: 1000
+
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_CONSUMER_GROUP_ID: antifraud-group
+      KAFKA_TOPIC_TRANSACTION_CREATED: transaction-created
+      KAFKA_TOPIC_TRANSACTION_VALIDATED: transaction-validated
+
+volumes:
+  postgres_data:

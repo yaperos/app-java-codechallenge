@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: ms-antifraud
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID}
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.yape.antifraud.kafka.event"
+        spring.json.value.default.type: "com.yape.antifraud.kafka.event.TransactionCreatedEvent"
+        spring.json.use.type.headers: false
+    listener:
+      missing-topics-fatal: false
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY}
+
+app:
+  transaction:
+    max-amount: ${TRANSACTION_MAX_AMOUNT_TO_BE_APROVED}
+  kafka:
+    topics:
+      transaction-created:
+        name: ${KAFKA_TOPIC_TRANSACTION_CREATED}
+      transaction-validated:
+        name: ${KAFKA_TOPIC_TRANSACTION_VALIDATED}

@@ -1,84 +1,52 @@
-# Yape Code Challenge :rocket:
+# SOLUCIÓN
 
-Our code challenge will let you marvel us with your Jedi coding skills :smile:. 
+La solución que planteé fue entregar poco a poco valor al proyecto, de esta manera simulé que tenía pases a producción.
+A través de uso de HU, Tasks, y gitflow para llevar a cabo todos los cambios.
 
-Don't forget that the proper way to submit your work is to fork the repo and create a PR :wink: ... have fun !!
+## RAMAS Y SU HU
 
-- [Yape Code Challenge :rocket:](#yape-code-challenge-rocket)
-- [Problem](#problem)
-- [Tech Stack](#tech-stack)
-  - [Optional](#optional)
-- [Send us your challenge](#send-us-your-challenge)
+1. feature/basic-creation-transaction	HU - Creación del servicio para guardar una transacción en la base de datos
+2. chore/test-configuration	FIX - The unit test was corrected and DevOps folder was created
+3. feature/basic-retrieve-transaction	HU - Creación del servicio para recuperar una transacción de la base de datos
+4. feature/cache-transaction	HU - Almacenar en cache data que se recupera de la base de datos
+5. feature/event-transaction	HU - Creación de componentes de mensajería y agregación en la capa service para enviarlo al microservicio de anti fraude para el análisis de las transacciones
+7. feature/event-validate-transaction	HU - Creación de componentes de mensajería y agregación en la capa service para evaluar las transacciones que llegan como evento y retornar el estado de la validación
+8. chore/readme	TASK - Creación de README
+9. develop	RELEASE 0.0.1 - Proyecto local
+10. chore/docker-image	HU - Contenedorización del microservicio de transacciones financieras
+11. chore/docker-image	HU - Contenedorización del microservicio de anti fraude
+12. develop	RELEASE 0.0.2 - Proyecto contenedorizado
+13. chore/contract-first	HU - Creación de contratos
+14. feat/exception-handlers	HU - Manejo de errores
+15. chore/properties-prd-tested	HU - Configuración de propiedades para PRD
+16. develop	RELEASE 0.0.3 - Propiedades PRD
 
-# Problem
+## REPOSITORIOS
 
-Every time a financial transaction is created it must be validated by our anti-fraud microservice and then the same service sends a message back to update the transaction status.
-For now, we have only three transaction statuses:
+Trabajé dentro de mi cuenta en donde se podrá visualizar el árbol de ramas, los commits y los tags|releases
 
-<ol>
-  <li>pending</li>
-  <li>approved</li>
-  <li>rejected</li>  
-</ol>
+## MS FINANCIAL TRANSACTION
 
-Every transaction with a value greater than 1000 should be rejected.
+https://github.com/CiprianoBryan/ms-financial-transaction/releases
 
-```mermaid
-  flowchart LR
-    Transaction -- Save Transaction with pending Status --> transactionDatabase[(Database)]
-    Transaction --Send transaction Created event--> Anti-Fraud
-    Anti-Fraud -- Send transaction Status Approved event--> Transaction
-    Anti-Fraud -- Send transaction Status Rejected event--> Transaction
-    Transaction -- Update transaction Status event--> transactionDatabase[(Database)]
-```
+## MS ANTIFRAUD
 
-# Tech Stack
+https://github.com/CiprianoBryan/ms-antifraud/releases
 
-<ol>
-  <li>Java. You can use any framework you want</li>
-  <li>Any database</li>
-  <li>Kafka</li>
-</ol>
+## USO DEL PROYECTO
 
-We do provide a `Dockerfile` to help you get started with a dev environment.
+- Puede utilizar el tag 0.0.1 si desea el proyecto totalmente local
+- Puede utilizar el tag 0.0.2 si desea el proyecto dockerizado
+- Puede utilizar el tag 0.0.3 si lleva el proyecto a Kubernetes y utiliza los valores de producción necesarios para cumplir con la alta transaccionalidad
 
-You must have two resources:
+## PUNTOS DE MEJORA
 
-1. Resource to create a transaction that must containt:
+- En un primer planteamiento tenía pensado utilizar CQRS para optimizar más el tiempo de respuesta, utilizando una base de datos principal y otra réplica, por el tiempo nos quedamos con tener únicamente una base de datos
+- Agregar los tests unitarios, el cuál por tiempo tampoco se pudo dar
+- Utilizar Quarkus para aprovechar aún más Kubernetes y tener el proyecto más optimizado
 
-```json
-{
-  "accountExternalIdDebit": "Guid",
-  "accountExternalIdCredit": "Guid",
-  "tranferTypeId": 1,
-  "value": 120
-}
-```
+## TENER EN CUENTA
 
-2. Resource to retrieve a transaction
-
-```json
-{
-  "transactionExternalId": "Guid",
-  "transactionType": {
-    "name": ""
-  },
-  "transactionStatus": {
-    "name": ""
-  },
-  "value": 120,
-  "createdAt": "Date"
-}
-```
-
-## Optional
-
-You can use any approach to store transaction data but you should consider that we may deal with high volume scenarios where we have a huge amount of writes and reads for the same data at the same time. How would you tackle this requirement?
-
-You can use Graphql;
-
-# Send us your challenge
-
-When you finish your challenge, after forking a repository, you **must** open a pull request to our repository. There are no limitations to the implementation, you can follow the programming paradigm, modularization, and style that you feel is the most appropriate solution.
-
-If you have any questions, please let us know.
+- Usar Reactividad podría generar conflictos por lo que no se recomendaría
+- Tener dashboard para monitorear la aplicación (En alguna de las herramientas de observabilidad Dynatrace, New Relic, entre otros)
+- Se está agregando los archivos de cada repositorio en este fork junto al .git para que lo pueda descargar y visualizar todo lo trabajado
